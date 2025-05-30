@@ -106,7 +106,7 @@
 			infoObj.removeAll();
 			infoObj.refresh();
 			
-			for (var i:int = 0; i < cont; i++){
+			for(var i:int = 0; i < cont; i++){
 				oItem = new Object();
 				oItem.nombre = _xmlInfo.Table[i].NOMBRE;
 				oItem.codigo = _xmlInfo.Table[i].CODIGO;

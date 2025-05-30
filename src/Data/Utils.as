@@ -1,9 +1,10 @@
 package Data
 {
 	import CONTROL.pLoading;
-	
+	import flash.display.Sprite;
 	import mx.controls.Alert;
 	import mx.core.Application;
+	import mx.events.CloseEvent;
 	import mx.managers.CursorManager;
 	import mx.managers.PopUpManager;
 	import mx.rpc.events.FaultEvent;
@@ -18,6 +19,7 @@ package Data
 		public var strWsMS:String;
 		public var strWsMail:String;
 		public var strWsRep:String;
+		public var strWsCont:String;
 		public var xmlResult:XML = new XML();
 		public var loading:pLoading;
 		
@@ -41,6 +43,7 @@ package Data
 			var xmlMail:XMLList = new XMLList();
 			var xmlMS:XMLList = new XMLList();
 			var xmlRep:XMLList = new XMLList();
+			var xmlCont:XMLList = new XMLList();
 			var xmlWs:XMLList = new XMLList();
 			
 			xmlResult = Application.application.wsStr;
@@ -49,12 +52,14 @@ package Data
 			xmlMail = xmlResult.child("wsdlMail");
 			xmlMS = xmlResult.child("wsdlServ");
 			xmlRep = xmlResult.child("wsdlRep");
+			xmlCont = xmlResult.child("wsdlCont");
 			xmlWs = xmlResult.child("wsdl");
 			strWsAdmin = xmlAdmin.toString();
 			strWsCat = xmlCat.toString();
 			strWsMail = xmlMail.toString();
 			strWsMS = xmlMS.toString();
 			strWsRep = xmlRep.toString();
+			strWsCont = xmlCont.toString();
 			strWsdl = xmlWs.toString();
 		}
 		
@@ -100,6 +105,13 @@ package Data
 			return ws;		
 		}
 		
+		public function initWsCont(ws:WebService):WebService{			
+			ws.wsdl = this.strWsCont;
+			ws.loadWSDL();	
+			ws.addEventListener(FaultEvent.FAULT, wsFault);						
+			return ws;		
+		}
+		
 		public function ejecutaWsMethod(ws:WebService, callback:Function):WebService{												
 			var listener:Function = function(event:ResultEvent):void{								
 				ws.removeEventListener(ResultEvent.RESULT,listener);
@@ -123,6 +135,41 @@ package Data
 			ws.removeEventListener(FaultEvent.FAULT, wsFault);
 			PopUpManager.removePopUp(loading);
 			return ws;			
+		}
+		
+		public function mostrarMensaje(texto:String, titulo:String, flag:uint, parent:Sprite, callback:Function, iconClass:Class, defaultButton:uint = 4):void{
+			var ind:int;
+			var cadena:String;
+			var mensaje:String;
+			var arr:Array = texto.split("\n\n");
+			var maxLong:int = 0;
+			
+			for (var i:int = 0; i < arr.length; i++){
+				if(arr[i].toString().length > maxLong)
+		        	maxLong = arr[i].toString().length;
+			}
+			
+			if(maxLong > 80)
+				maxLong = 10;			
+			else{
+				if(titulo.length > maxLong){
+					if((titulo.length - maxLong) > 10)
+						maxLong = 0;
+					else
+						maxLong = 10;
+				}
+				else
+					maxLong = (maxLong - titulo.length) + 10;
+			}
+							
+			for (var j:int = 0; j < maxLong; j++){
+			    titulo += " ";
+			}
+
+			var listener:Function = function(event:CloseEvent):void{
+				callback(event);
+			};
+			Alert.show(texto, titulo, flag, parent, listener, iconClass, defaultButton);
 		}
 		
 		public function wsFault(event:FaultEvent):void{			

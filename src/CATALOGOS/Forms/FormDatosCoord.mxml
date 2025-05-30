@@ -55,7 +55,7 @@
 			
 			public var datos:DatosDir = new DatosDir();
 			
-			public var wsMS:WebService;   					 //variable utilizada para las llamadas asincronas de WS	
+			public var wsMS:WebService;	
 			public var texto:String;
 			private var du:Utils;
 			private var global:Globales;
@@ -85,7 +85,6 @@
 			}
 			
 			public function formateaIVA():void{
-				var i:int;
 				var cont:int = _xmlIVA.elements().length();
 				var oItem:Object;
 				var item:Array = new Array;
@@ -95,7 +94,7 @@
 				oItem.nombre = "--Seleccionar--";
 				item.push(oItem);
 				
-				for (i = 0; i < cont; i++){
+				for(var i:int = 0; i < cont; i++){
 					oItem = new Object();
 					oItem.codigo = _xmlIVA.Table[i].CODIGO;
 					oItem.nombre = _xmlIVA.Table[i].NOMBRE;
@@ -107,10 +106,9 @@
 			public function init(info:DatosDir):void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
-				var i:int;
 				
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				
 				du.initWsCat(wsCat);
 				du.sCursor();
@@ -144,7 +142,7 @@
 							comLocGrid.asignarTexto(info.localidad);
 							comColGrid.asignarTexto(info.colonia);	
 							
-							for(i = 0; i < ivaObj.length; i++){
+							for(var i:int = 0; i < ivaObj.length; i++){
 								if(ivaObj[i].codigo == info.iva){
 									cboIVA.selectedIndex = i;
 									break;	

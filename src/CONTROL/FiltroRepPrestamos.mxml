@@ -201,11 +201,11 @@
 				cboAsesor.dataProvider = asesorObj;
 				cargaRegion();		
 				fec = global.obtenerFechaSistema();
-				dtfIniDesde.selectedDate = global.seleccionaDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
-				dtfIniHasta.selectedDate = global.seleccionaDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
+				dtfIniDesde.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
+				dtfIniHasta.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
 				dtfFinDesde.selectedDate = null;
 				dtfFinHasta.selectedDate = null;
-				dtfPagos.selectedDate = global.seleccionaDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
+				dtfPagos.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
 				chkSitSaldo.selected = true;
 				chkSitCart.selected = false;
 				chkSitTes.selected = false;
@@ -236,7 +236,7 @@
 			
 			public function validaFechaIni():void{
 				if(dtfIniDesde.selectedDate > dtfIniHasta.selectedDate){
-					Alert.show("La fecha inicial debe ser menor o igual a la fecha final.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("La fecha inicial debe ser menor o igual a la fecha final.",titulo,4,null,null,global.iAlert);
 					dtfIniDesde.selectedDate = dtfIniHasta.selectedDate;
 				}
 			}
@@ -247,7 +247,7 @@
 				if(dtfFinHasta.selectedDate == null)
 					dtfFinHasta.selectedDate = dtfFinDesde.selectedDate;
 				if(dtfFinDesde.selectedDate > dtfFinHasta.selectedDate){
-					Alert.show("La fecha inicial debe ser menor o igual a la fecha final.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("La fecha inicial debe ser menor o igual a la fecha final.",titulo,4,null,null,global.iAlert);
 					dtfFinDesde.selectedDate = dtfFinHasta.selectedDate;
 				}
 			}
@@ -257,7 +257,7 @@
 				   chkSitLiq.selected == false && chkSitDev.selected == false){
 					var obj:CheckBox = event.target as CheckBox;
 					obj.selected = true;
-					Alert.show("Debe seleccionar al menos una Situación.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Debe seleccionar al menos una Situación.",titulo,4,null,null,global.iAlert);
 				}
 				if(chkSitDev.selected == true)
 					rdbUltCiclo.enabled = false;

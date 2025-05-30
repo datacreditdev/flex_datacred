@@ -135,6 +135,7 @@ package Data
 		//public var frm_154:ReporteOperacionesRelevantes;
 		public var frm_154:ReporteHistoricodeAlertas;
 		public var frm_155:CargaArchivoCreditos;
+		public var frm_156:AjustesdeDevengodeInteres;
 		
 		public function Modulo()
 		{

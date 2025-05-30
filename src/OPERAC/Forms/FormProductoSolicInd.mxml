@@ -57,7 +57,6 @@
 			
 			public var datos:DatosSolic = new DatosSolic();
 			
-			public var wsMS:WebService;
 			public var tipoAccion:int;
 			public var coord:String;
 			public var tipo:String;
@@ -111,8 +110,7 @@
 					try{
 						callback(e);
 					}catch(err:Error){
-						Alert.okLabel = "Aceptar";
-						Alert.show(err.toString());
+						du.mostrarMensaje(err.toString(), "Error", 4, null, null, global.iError);
 					}	
 					this.removeEventListener(listener);	
 				};
@@ -276,12 +274,6 @@
 				//Obtiene informacion del tipo de producto
 				wsCat.getCatalogoGral.send(11);
 			}
-			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}		
 			
 			public function obtieneProdCred():String{
 				return cboProdCred.selectedItem.id;

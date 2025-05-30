@@ -90,6 +90,7 @@
 				dgSup.dataProvider = null;
 				du.initWsCat(wsCat);
 				du.sCursor();
+				
 			 	if (tipo == 1)
 					global.bloquear();
 				
@@ -107,7 +108,7 @@
 							dgSup.validateNow();
 							dgSup.verticalScrollPosition = vScroll;
 							dgSup.selectedIndex = indSup;
-							this.accionSup = 0;
+							accionSup = 0;
 						}
 					}
 					seleccionarSup();
@@ -120,51 +121,49 @@
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
 				
-				if (txtCodFid.text != "" || txtFid.text != ""){
-					btnBuscar.setFocus();
-					dgFid.dataProvider = null;
-					du.initWsCat(wsCat);
-					du.sCursor();
-					if(tipo == 1)
-						global.bloquear();
+				btnBuscar.setFocus();
+				dgFid.dataProvider = null;
+				du.initWsCat(wsCat);
+				du.sCursor();
+				if(tipo == 1)
+					global.bloquear();
+					
+				du.ejecutaWsMethod(wsCat,function(event:ResultEvent):void{
+					_xmlFid = new XML(event.result);
+					
+					du.closeWs(wsCat);
+					du.rCursor();
+					global.desbloquear();
+					
+					if (_xmlFid.elements().length() > 0){
+						dgFid.dataProvider = _xmlFid.Table;
 						
-					du.ejecutaWsMethod(wsCat,function(event:ResultEvent):void{
-						_xmlFid = new XML(event.result);
-						
-						du.closeWs(wsCat);
-						du.rCursor();
-						global.desbloquear();
-						
-						if (_xmlFid.elements().length() > 0){
-							dgFid.dataProvider = _xmlFid.Table;
-							
-							if(accionFid == 2){
-								dgFid.validateNow();
-								dgFid.verticalScrollPosition = vScroll;
-								dgFid.selectedIndex = indFid;
-								this.accionFid = 0;
-							}
+						if(accionFid == 2){
+							dgFid.validateNow();
+							dgFid.verticalScrollPosition = vScroll;
+							dgFid.selectedIndex = indFid;
+							accionFid = 0;
 						}
-						seleccionarFid();	
-					});
-					params[0] = txtCodFid.text;
-					params[1] = txtFid.text;
-					wsCat.getListado.send(56, params);
-				}	
+					}
+					seleccionarFid();	
+				});
+				params[0] = txtCodFid.text;
+				params[1] = txtFid.text;
+				wsCat.getListado.send(56, params);
 			}
 
 			private function eliminarSup():void{
-				Alert.show("¿Desea eliminar el Suplemento seleccionado?", tituloSuplemento, Alert.YES|Alert.NO,null, manejadorEliminarSup,global.iQuest);
+				du.mostrarMensaje("¿Desea eliminar el Suplemento seleccionado?", tituloSuplemento, Alert.YES|Alert.NO,null, manejadorEliminarSup,global.iQuest);
 			}
 			
 			private function eliminarFid():void{
-				Alert.show("¿Desea eliminar el Fideicomiso seleccionado?", tituloFideicomiso, Alert.YES|Alert.NO,null, manejadorEliminarFid,global.iQuest);
+				du.mostrarMensaje("¿Desea eliminar el Fideicomiso seleccionado?", tituloFideicomiso, Alert.YES|Alert.NO,null, manejadorEliminarFid,global.iQuest);
 			}
 			
 			public function iniVar():void{
 				this.indFid = -1;
 				this.indSup = -1;
-				this.vScroll = -1;
+				this.vScroll = undefined;
 			}
 			
 			public function initApp():void{
@@ -187,19 +186,19 @@
 			}
 			
 			private function manejadorEliminarSup(e:CloseEvent):void{
-				if(e.detail==Alert.YES){
+				if(e.detail == Alert.YES){
 					var codFid:String = dgFid.selectedItem.CODIGO;
 					var codSup:String = dgSup.selectedItem.CODIGO;  
 			    	initConexion();
 			    	du.sCursor();
 					global.bloquear();
 					wsMS.addEventListener(ResultEvent.RESULT, setAccionSup);
-					wsMS.setAccionSuplemento.send(3, codFid, codSup, "", "", "", "", global.obtenerUsuario());
+					wsMS.setAccionSuplemento.send(3, codFid, codSup, "", "", "", "", "", "", global.obtenerUsuario());
 			    } 
 			}
 			
 			private function manejadorEliminarFid(e:CloseEvent):void{
-				if(e.detail==Alert.YES){
+				if(e.detail == Alert.YES){
 					var codFid:String = dgFid.selectedItem.CODIGO;
 			    	initConexion();
 			    	du.sCursor();
@@ -240,7 +239,7 @@
 								
 							}
 							else
-								Alert.show("Debe seleccionar el registro del Suplemento",tituloSuplemento,4,null,null,global.iAlert);
+								du.mostrarMensaje("Debe seleccionar el registro del Suplemento",tituloSuplemento,4,null,null,global.iAlert);
 						break;
 					}
 				}
@@ -272,15 +271,15 @@
 								PopUpManager.centerPopUp(comMttoFid);	
 							}
 							else
-								Alert.show("Debe seleccionar el registro del Fideicomiso",tituloFideicomiso,4,null,null,global.iAlert); 
+								du.mostrarMensaje("Debe seleccionar el registro del Fideicomiso",tituloFideicomiso,4,null,null,global.iAlert); 
 							break;
 					}
 				}
 			}
 			
 			private function permisos():void{
-				var mod_id:String = Application.application._Current_Mod_Id;
-				var perfil_id:String = Application.application.cadPerfil;
+				var mod_id:String = global.obtenerModulo();
+				var perfil_id:String = global.obtenerCadPerfil();
 				var ws:WebService = new WebService;
 				var Params:Array = new Array;
 				var cont:int;
@@ -351,7 +350,7 @@
 				if (res.substr(0,1) == "1")
 					buscarListaSup(1);
 				else
-					Alert.show(res.substr(2,res.length-1), tituloSuplemento,4,null,null,global.iAlert);
+					du.mostrarMensaje(res.substr(2,res.length-1), tituloSuplemento,4,null,null,global.iAlert);
 			}
 
 			private function setAccionFid(event:ResultEvent):void{
@@ -363,7 +362,7 @@
 				if (res.substr(0,1) == "1")
 					buscarFid(1);
 				else
-					Alert.show(res.substr(2,res.length-1), tituloFideicomiso,4,null,null,global.iAlert);
+					du.mostrarMensaje(res.substr(2,res.length-1), tituloFideicomiso,4,null,null,global.iAlert);
 			}
 		]]>
 	</mx:Script>
@@ -399,7 +398,7 @@
 				itemDoubleClick="mostrarFormSup(2)"> 
 				<Data:columns>
 					<mx:DataGridColumn headerText="CODIGO" dataField="CODIGO" width="60"/>
-					<mx:DataGridColumn headerText="CLAVE" dataField="CLAVE" width="100"/>
+					<mx:DataGridColumn headerText="CLAVE" dataField="CLAVE" width="180"/>
 					<mx:DataGridColumn headerText="FECHA" dataField="FECSUP" width="80"/>
 					<mx:DataGridColumn headerText="ALIAS" dataField="ALIAS" width="130"/>
 				</Data:columns>

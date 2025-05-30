@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<mx:TitleWindow xmlns:mx="http://www.adobe.com/2006/mxml" layout="absolute" width="460" height="510" creationPolicy="all" xmlns:Forms="CATALOGOS.Forms.*">
+<mx:TitleWindow xmlns:mx="http://www.adobe.com/2006/mxml" layout="absolute" 
+	width="460" height="510" creationPolicy="all" xmlns:Forms="CATALOGOS.Forms.*">
 	
 	<mx:Validator id="codigoV" source="{txtCodigo}" property="text" 
 	invalid="{txtCodigo.setFocus()}" triggerEvent="" requiredFieldError="Código de Gerencia Requerido"/>
@@ -33,14 +34,14 @@
 		
 		public var persObj:ArrayCollection = new ArrayCollection();
 	
-		private var du:Utils;
-		private var global:Globales;
 		public var openEffect:Effect = new WipeDown();
 		public var closeEffect:Effect = new WipeDown();
 		public var wsMS:WebService;	
 		public var tipoAccion:int;
 		public var codPers:String; 
 		public var titulo:String;
+		private var du:Utils;
+		private var global:Globales;
 		
 		public function cargaInfoCoord(codReg:String, regional:String, codCoord:String, coord:String, codPers:String):void{
 			var wsCat:WebService = new WebService;
@@ -78,7 +79,6 @@
 		}
 	
 		public function enviar():void{
-			global = new Globales();
 			info = new DatosDir();
 				
 			formDatosCoord.enviarDatosDir(info);
@@ -121,8 +121,8 @@
 			var params:Array = new Array;
 			
 			tipoAccion = tipo;
+			du = new Utils();
 			global = new Globales();
-			du = new Utils(); 
 			titulo = "Mantenimiento de Sucursal";
 			//Codigo que permite ejecutar el efecto de apertura
 			openEffect.duration = 1000;
@@ -141,12 +141,14 @@
 					formateaPers(evt.result.toString());
 					cboGerente.dataProvider = persObj;
 				} 	
+				
 				for(var j:int = 0; j < persObj.length; j++){
 					if (persObj[j].CODIGO.toString() == codPers){
 						cboGerente.selectedIndex = j;
 						break;
 					}
-				}	
+				}
+				
 				if(tipoAccion == 1){
 					registraInfoCoord(codReg, regional);
 					txtCodigo.editable = true;
@@ -169,22 +171,22 @@
 		}	
 		
 		public function llenaRegistros():void{
-				info = new DatosDir();
-				//Datos de la Gerencia Regional
-				info.calle = _xmlCoord.Table[0].CALLE;
-				info.cdgEntFed = _xmlCoord.Table[0].CDGEF;
-				info.entFed = _xmlCoord.Table[0].ENTFED; 
-				info.cdgMun = _xmlCoord.Table[0].CDGMU;
-				info.municipio = _xmlCoord.Table[0].MUNIC;
-				info.cdgLoc = _xmlCoord.Table[0].CDGLO;
-				info.localidad = _xmlCoord.Table[0].LOC;
-				info.cdgCol = _xmlCoord.Table[0].CDGCOL;
-				info.colonia = _xmlCoord.Table[0].COL;
-				info.telefono = _xmlCoord.Table[0].TELEFONO;
-				info.iva = _xmlCoord.Table[0].INDICE;
-				
-				formDatosCoord.init(info);
-			}
+			info = new DatosDir();
+			//Datos de la Gerencia Regional
+			info.calle = _xmlCoord.Table[0].CALLE;
+			info.cdgEntFed = _xmlCoord.Table[0].CDGEF;
+			info.entFed = _xmlCoord.Table[0].ENTFED; 
+			info.cdgMun = _xmlCoord.Table[0].CDGMU;
+			info.municipio = _xmlCoord.Table[0].MUNIC;
+			info.cdgLoc = _xmlCoord.Table[0].CDGLO;
+			info.localidad = _xmlCoord.Table[0].LOC;
+			info.cdgCol = _xmlCoord.Table[0].CDGCOL;
+			info.colonia = _xmlCoord.Table[0].COL;
+			info.telefono = _xmlCoord.Table[0].TELEFONO;
+			info.iva = _xmlCoord.Table[0].INDICE;
+			
+			formDatosCoord.init(info);
+		}
 		
 		public function registraInfoCoord(codReg:String, regional:String):void{
 			tipoAccion = 1;
@@ -205,7 +207,7 @@
 				cerrar();
 			}	
 			else
-				Alert.show(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
+				du.mostrarMensaje(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
 		}
 		
 		public function terminarEfecto(event:EffectEvent):void{
@@ -222,19 +224,18 @@
 			if (info.guarda == true && invalidArray.length == 0)
 				guardaCoord();
 			else
-				Alert.show("Debe capturar los datos requeridos",titulo,4,null,null,global.iAlert);
+				du.mostrarMensaje("Debe capturar los datos requeridos",titulo,4,null,null,global.iAlert);
 		}
 			
 	]]>
-	</mx:Script>
-	
+	</mx:Script>	
 	<mx:Canvas x="15" y="62" width="430" height="100" styleName="canvasMod" id="canvas1">
 		<mx:Label id="lblCodigo" x="62.5" y="10" text="Código:"/>
 		<mx:TextInput id="txtCodigo" editable="false" x="111.5" y="8" width="45" maxChars="3"/>
 		<mx:Label id="lblNombre" x="58.5" y="38" text="Nombre:"/>
 		<mx:TextInput id="txtNombre" editable="false" x="111.5" y="36" width="250" height="24" maxChars="50"/>
-		<mx:Label id="lblGerente" x="36.5" y="68" text="Coordinador:"/>
-		<mx:ComboBox id="cboGerente" x="111.5" y="65" width="290" height="24" labelField="NOMBREC"/>
+		<mx:Label id="lblGerente" x="32.5" y="71" text="Responsable:"/>
+		<mx:ComboBox id="cboGerente" x="111.5" y="68" width="290" height="24" labelField="NOMBRE"/>
 	</mx:Canvas>
 	<mx:Canvas x="15" y="170" width="430" height="260" styleName="canvasMod">
 		<Forms:FormDatosCoord id="formDatosCoord" x="14" height="248"/>
@@ -244,6 +245,6 @@
 	<mx:Canvas x="15" y="10" width="430" height="44" styleName="canvasMod">
 		<mx:TextInput id="txtCodReg" x="111" y="8" width="45" editable="false"/>
 		<mx:TextInput id="txtRegional" x="164" y="8" width="254" editable="false"/>
-		<mx:Label x="10" y="10" text="Gerencia Regional:"/>
+		<mx:Label x="62" y="9" text="Región:"/>
 	</mx:Canvas>
 </mx:TitleWindow>

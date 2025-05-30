@@ -227,15 +227,15 @@
 								comMttoPrn.cargaInfoPrn(grupo, nomGrupo, ciclo, munic, coord, promotor);
 							}
 							else
-								Alert.show("Debe seleccionar el registro de Préstamo","Mantenimiento de Préstamo",4,null,null,global.iAlert); 
+								du.mostrarMensaje("Debe seleccionar el registro de Préstamo","Mantenimiento de Préstamo",4,null,null,global.iAlert); 
 							break;
 					}
 				}
 			}
 			
 			public function permisos():void{
-				var mod_id:String = Application.application._Current_Mod_Id;
-				var perfil_id:String = Application.application.cadPerfil;
+				var mod_id:String = global.obtenerModulo();
+				var perfil_id:String = global.obtenerCadPerfil();
 				var Params:Array;
 				var cont:int;
 				
@@ -253,7 +253,7 @@
 						switch(dPermisos.Table[i].OPCION.toString()){
 							case "C":
 								consulta = true;
-								if (permiso.permisosEvSolic(Application.application.PERFIL_ID)){
+								if (permiso.permisosEvSolic(global.obtenerArrayPerfil())){
 									borrado = true;
 									alta = true;
 									edicion = true;

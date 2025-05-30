@@ -45,7 +45,7 @@
 			
 			public var objMtto:Sprite = new Sprite();
 			
-			public var wsMS:WebService = new WebService();	
+			public var wsMS:WebService;
 			private var du:Utils;
 			private var global:Globales;
 			private var permiso:Permisos;
@@ -129,6 +129,7 @@
 				
 				du.initWsCat(wsCat);
 				du.sCursor();
+				
 			 	if(tipo == 1)
 			 		global.bloquear();
 			 		
@@ -146,7 +147,7 @@
 							dgSolic.validateNow();
 							dgSolic.verticalScrollPosition = vScroll;
 							dgSolic.selectedIndex = indSolic;
-							this.accionSolic = 0;
+							accionSolic = 0;
 						}
 						activarContGarantia(true);
 					}
@@ -162,15 +163,15 @@
 			public function eliminarSolic():void{
 				var indSolic:int = dgSolic.selectedIndex;
 				if(_xmlSolic.Table[indSolic].SITUACION == 'S'){
-					Alert.show("¿Desea eliminar la solicitud seleccionada?", "Mantenimiento de Solicitud", Alert.YES|Alert.NO,null, manejadorEliminarSolic,global.iQuest);
+					du.mostrarMensaje("¿Desea eliminar la solicitud seleccionada?", "Mantenimiento de Solicitud", Alert.YES|Alert.NO,null, manejadorEliminarSolic,global.iQuest);
 				}
 				else
-					Alert.show("No es posible eliminar la solicitud.\n\nVerifique la situación que presenta la misma", "Mantenimiento de Solicitud", 4,null,null,global.iInfo);
+					du.mostrarMensaje("No es posible eliminar la solicitud.\n\nVerifique la situación que presenta la misma", "Mantenimiento de Solicitud", 4,null,null,global.iInfo);
 			}
 			
 			public function iniVar():void{
 				this.indSolic = -1;
-				this.vScroll = -1;
+				this.vScroll = undefined;
 			}
 			
 			public function initApp():void{
@@ -191,7 +192,7 @@
 			}			
 			
 			public function manejadorEliminarSolic(e:CloseEvent):void{
-				if(e.detail==Alert.YES){    	
+				if(e.detail == Alert.YES){    	
 					var acred:String = dgAcred.selectedItem.CODIGO;
 					var ciclo:String = dgSolic.selectedItem.CICLO; 
 					initConexion();
@@ -246,7 +247,7 @@
 									comMttoSolic.registraInfoSolic(acred, nomAcred, ciclo, munic, coord, nomCoord, promotor);
 								}
 								else
-									Alert.show(res.substr(2,res.length -1),"Mantenimiento de Solicitud",4,null,null,global.iAlert);
+									du.mostrarMensaje(res.substr(2,res.length -1),"Mantenimiento de Solicitud",4,null,null,global.iAlert);
 							});
 							wsMS.getSituacionSolic.send(acred, 'I');	//Método que valida que no exista mas de una solicitud en proceso							
 							break;
@@ -265,15 +266,15 @@
 								comMttoSolic.cargaInfoSolic(acred, nomAcred, ciclo, sec, autorizado, munic, coord, nomCoord, promotor);
 							}
 							else
-								Alert.show("Debe seleccionar el registro de Solicitud","Mantenimiento de Solicitud",4,null,null,global.iAlert); 
+								du.mostrarMensaje("Debe seleccionar el registro de Solicitud","Mantenimiento de Solicitud",4,null,null,global.iAlert); 
 							break;
 					}
 				}
 			}
 			
 			public function permisos():void{
-				var mod_id:String = Application.application._Current_Mod_Id;
-				var perfil_id:String = Application.application.cadPerfil;
+				var mod_id:String = global.obtenerModulo();
+				var perfil_id:String = global.obtenerCadPerfil();
 				var Params:Array;
 				var cont:int;
 				
@@ -289,7 +290,7 @@
 						switch(dPermisos.Table[i].OPCION.toString()){
 							case "C":
 								consulta = true;
-								if (permiso.permisosModSolic(Application.application.PERFIL_ID)){
+								if (permiso.permisosModSolic(global.obtenerArrayPerfil())){
 									borrado = true;
 									alta = true;
 									edicion = true;
@@ -348,7 +349,7 @@
 				if (res.substr(0,1) == "1")
 					buscarListaSolic(1);
 				else
-					Alert.show(res.substr(2,res.length-1), "Mantenimiento de Solicitud",4,null,null,global.iAlert);
+					du.mostrarMensaje(res.substr(2,res.length-1), "Mantenimiento de Solicitud",4,null,null,global.iAlert);
 			}
 			
 			public function validaSituacionSolic(acred:String):void{
@@ -375,7 +376,7 @@
 					<mx:DataGridColumn headerText="ACREDITADO" dataField="NOMBRE_CL" width="250"/>
 					<mx:DataGridColumn headerText="SUCURSAL" dataField="COORD" width="80"/>
 					<mx:DataGridColumn headerText="NOMBRE SUCURSAL" dataField="NOMCO" width="170"/>
-					<mx:DataGridColumn headerText="NOMBRE EJECUTIVO" dataField="NOMASESOR" width="200"/>
+					<mx:DataGridColumn headerText="EJECUTIVO" dataField="NOMASESOR" width="200"/>
 				</Data:columns>
 			</Data:RowColorDataGrid>
 		</mx:Canvas>
@@ -399,7 +400,7 @@
 				</Data:columns>
 			</Data:RowColorDataGrid>
 		</mx:Canvas>
-		<mx:Canvas x="528" y="244" width="203" height="37" cornerRadius="10" borderStyle="solid" borderColor="#7B8B93" visible="true" id="canvas1">
+		<mx:Canvas x="579" y="244" width="203" height="37" cornerRadius="10" borderStyle="solid" borderColor="#7B8B93" visible="true" id="canvas1">
 			<mx:Button id="btnAgregarSolic" x="103" y="3" icon="@Embed(source='assets/add.png')" enabled="false" click="mostrarFormSolic(1)" toolTip="Agregar Solicitud" width="40"/>
 			<mx:Button id="btnEliminarSolic" x="151" y="3" icon="@Embed(source='assets/delete-icon.png')" enabled="false" click="eliminarSolic()" toolTip="Eliminar Solicitud" width="40"/>
 			<mx:Button id="btnEditarSolic" x="58" y="3" icon="@Embed(source='assets/edit.png')" enabled="false" click="mostrarFormSolic(2)" toolTip="Editar Solicitud" width="40"/>
@@ -423,7 +424,6 @@
 				</Data:columns>
 			</Data:RowColorDataGrid>
 		</mx:Canvas>
-		<mx:Image x="739" y="238" width="43" height="43" source="assets/notepad.png"/>
 	</mx:Canvas>
 	<mx:Canvas x="18" y="39" width="695" height="37" cornerRadius="10" borderStyle="solid" borderColor="#7B8B93" visible="true">
 		<mx:Label id="lblCodAcred" x="15" y="7" text="Código:" textAlign="right"/>

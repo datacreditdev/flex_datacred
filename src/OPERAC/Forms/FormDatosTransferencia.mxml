@@ -5,10 +5,10 @@
 		[Event(name="enviaDispersion", type="Data.EventDispersion")]
 	</mx:Metadata>
 	
-	<mx:NumberValidator id="montoV" source="{txtMonto}" property="text" decimalSeparator="."
+	<!--<mx:NumberValidator id="montoV" source="{txtMonto}" property="text" decimalSeparator="."
 	thousandsSeparator="," triggerEvent="" invalid="{txtMonto.setFocus()}" 
 	decimalPointCountError="Capture correctamente la cantidad" precision="2" 
-	precisionError="Capture correctamente la cantidad" required="false"/>
+	precisionError="Capture correctamente la cantidad" required="false"/>-->
 	
 	<mx:Validator id="referenciaV" source="{txtReferencia}" property="text" 
 	 invalid="{txtReferencia.setFocus()}" triggerEvent="" requiredFieldError="Dato Requerido"/>
@@ -29,6 +29,7 @@
 			import mx.collections.ArrayCollection;
 			import mx.controls.Alert;
 			import mx.core.Application;
+			import mx.events.ValidationResultEvent;
 			import mx.managers.PopUpManager;
 			import mx.rpc.events.ResultEvent;
 			import mx.rpc.soap.WebService;
@@ -39,10 +40,25 @@
 			private var titulo:String;
 			private var codFid:String;
 			private var codSup:String;
+			private var vResult:ValidationResultEvent;
 			
 			public var _xmlBanco:XML = new XML();
 			
 			public var bancoObj:ArrayCollection = new ArrayCollection();
+			
+			public function asignarFecha(fecha:String):void{
+				dtfFecha.text = fecha;
+			}
+			
+			public function asignarFoco():void{
+				txtReferencia.setFocus();
+			}
+			
+			public function asignarMonto(monto:Number):void{
+				txtMonto.text = monto.toString();
+				txtMonto.addEventListener("Formatear", formatearCantidad);
+				txtMonto.dispatchEvent(new Event("Formatear"));
+			}
 			
 			private function initApp():void{
 				var wsCat:WebService = new WebService;
@@ -70,14 +86,14 @@
 			}
 			
 			public function enviaTransferencia(formData:DatosDispersion):void{
-				var invalidArray:Array = Validator.validateAll([conceptoV, montoV, supV]);
+				var invalidArray:Array = Validator.validateAll([conceptoV, supV]);
 				
 				if(invalidArray.length == 0){	
 					formData.cdgMetodo = "T";
 					formData.cdgBanco = cboBanco.selectedItem.id;
 					formData.cuenta = txtReferencia.text;
 					formData.concepto = txtConcepto.text;
-					formData.monto = Number(txtMonto.text);
+					formData.monto = Number(global.formatearNumerico(txtMonto.text));
 					formData.fecha = dtfFecha.text;
 					formData.cdgMotivo = "DE";
 					formData.cdgFid = codFid;
@@ -108,6 +124,12 @@
 				bancoObj = new ArrayCollection(item);
 			}
 			
+			private function formatearCantidad(event:Event):void{
+				var result:String;
+                result = numForm.format(TextInput(event.currentTarget).text);
+                TextInput(event.currentTarget).text = result;
+   			}	
+			
 			private function mostrarFormSup():void{
 				var comBusqSup:MttoBusqSup = new MttoBusqSup;
 				comBusqSup = MttoBusqSup(PopUpManager.createPopUp(this,MttoBusqSup,true));
@@ -121,16 +143,28 @@
 				codSup = comBusqSup.obtenerSup();
 				txtSup.text = comBusqSup.obtenerClaveSup();
 			}
+			
+			private function validarCantidad(event:Event):void{
+				numVal.source = TextInput(event.currentTarget);
+				vResult = numVal.validate();
+
+				if (vResult.type!=ValidationResultEvent.VALID)
+               		TextInput(event.currentTarget).text = "";
+			}
 	]]>
 	</mx:Script>
+	<mx:CurrencyValidator id="numVal" property="text" precision="2" required="false" decimalSeparator="." thousandsSeparator=","/>
+	
+	<mx:CurrencyFormatter id="numForm" precision="2" decimalSeparatorTo="." thousandsSeparatorTo="," currencySymbol="$"/>
+	
 	<mx:Label id="lblBanco" x="78" y="13" text="Banco:"/>
 	<mx:ComboBox id="cboBanco" labelField="nombre" width="189" x="125" y="10"/>
-	<mx:Label id="lblReferencia" x="56" y="43" text="Referencia:"/>
+	<mx:Label id="lblReferencia" x="43" y="43" text="Clabe Destino:"/>
 	<mx:TextInput id="txtReferencia" maxChars="18" width="150" x="125" y="42"/>
 	<mx:Label id="lblConcepto" x="63" y="73" text="Concepto:"/>
 	<mx:TextArea id="txtConcepto" maxChars="30" width="300" x="125" y="72"/>
 	<mx:Label id="lblMonto" x="80" y="125" text="Monto:"/>
-	<mx:TextInput id="txtMonto" maxChars="12" width="82" restrict="0-9\." x="125" y="124"/>
+	<mx:TextInput id="txtMonto" width="100" x="125" y="124" change="validarCantidad(event)" focusOut="formatearCantidad(event)"/>
 	<mx:Label id="lblFecha" x="79" y="155" text="Fecha:"/>
 	<mx:DateField id="dtfFecha" width="100" x="125" y="154"/>
 	<mx:Label id="lblSup" x="53" y="185" text="Suplemento:"/>

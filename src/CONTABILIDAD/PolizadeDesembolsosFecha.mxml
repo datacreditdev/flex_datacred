@@ -38,7 +38,7 @@
 				var dgE:ExcelExportXls = new ExcelExportXls(); 
 				dgE.setIsXls(true);
 				dgE.hideHeader(true);
-				dgE.loadDGInExcel(dgReporte, null, "PolizaDesembolsos" + global.formatoFecha(dtfFecFin.selectedDate,"DDMMMYYYY"));		
+				dgE.loadDGInExcel(dgReporte, null, "PolizaDesembolsos" + global.formatearFecha(dtfFecFin.selectedDate,"DDMMMYYYY"));		
 			}
 			
 			private function formatearInfo():void{
@@ -89,7 +89,7 @@
 							exportarXls();
 						}
 						else{
-							Alert.show("No se pudo generar la póliza requerida.",titulo,4,null,null,global.iAlert);	
+							du.mostrarMensaje("No se pudo generar la póliza requerida.",titulo,4,null,null,global.iAlert);	
 						}
 					});
 					wsMS.getPolizaDesembolsosFecha.send(fecIni, fecFin, "1", global.obtenerUsuario()); 
@@ -113,17 +113,17 @@
 			private function limpiar():void{
 				var fec:Date;
 				fec = global.obtenerFechaSistema();
-				dtfFecIni.selectedDate = global.seleccionaDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
-				dtfFecFin.selectedDate = global.seleccionaDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
+				dtfFecIni.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
+				dtfFecFin.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date - 1));
 			}
 				
 			private function validar():Boolean{
 				if(dtfFecIni.text == ""){
-					Alert.show("Seleccione la fecha inicial.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Seleccione la fecha inicial.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				if(dtfFecIni.text == ""){
-					Alert.show("Seleccione la fecha final.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Seleccione la fecha final.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				return true;

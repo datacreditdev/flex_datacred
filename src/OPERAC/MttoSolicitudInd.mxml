@@ -23,11 +23,11 @@
 	</mx:states>
 	<mx:Script>
 		<![CDATA[
-			import Data.PdfExport;
 			import CONTROL.CtrlTablaAmort;
 			import Data.EventSolic;
 			import Data.DatosSolic;
 			import Data.Globales;
+			import Data.PdfExport;
 			import Data.Utils;
 			import mx.collections.ArrayCollection;
 			import mx.controls.Alert;
@@ -46,9 +46,9 @@
 			import mx.events.CalendarLayoutChangeEvent;
 			import mx.events.IndexChangedEvent;
 			import mx.managers.PopUpManager;
-			import mx.rpc.soap.WebService;
-			import mx.rpc.events.ResultEvent;
 			import mx.rpc.events.FaultEvent;
+			import mx.rpc.events.ResultEvent;
+			import mx.rpc.soap.WebService;
 			import mx.utils.ObjectUtil;
 			
 			[Bindable]
@@ -101,7 +101,7 @@
 			}
 			
 			public function actualizaFecSolic(event:CalendarLayoutChangeEvent):void{
-				var fecSolic:String = global.formatoFecha(DateField(event.currentTarget).selectedDate);
+				var fecSolic:String = global.formatearFecha(DateField(event.currentTarget).selectedDate);
 			}
 			
 			public function actualizaListaProd(event:CollectionEvent):void{
@@ -184,7 +184,7 @@
 				wsMS.getNvoCicloSolic.send(cdgAcred, tipoCred);		
 			}
 			
-			public function cargaInfoSolic(cdgAcred:String, nomAcred:String, ciclo:String, munic:String, coord:String, nomCoord:String, promotor:String):void{
+			public function cargaInfoSolic(cdgAcred:String, nomAcred:String, ciclo:String, coord:String, nomCoord:String, promotor:String):void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
 				
@@ -216,7 +216,7 @@
 						//SI LA SOLICITUD FUE RECHAZADA NO PERMITE MODIFICAR EL REGISTRO
 						if(_xmlSolic.Table[0].SITUACION == 'R'){
 							bandMod = false;
-							Alert.show("No es posible modificar la información. La solicitud ya fue Rechazada.",titulo,4,null,null,global.iAlert);
+							du.mostrarMensaje("No es posible modificar la información. La solicitud ya fue Rechazada.",titulo,4,null,null,global.iAlert);
 						}
 						
 						//SI LA SOLICITUD FUE AUTORIZADA NO ES POSIBLE EDITARLA
@@ -235,7 +235,7 @@
 								
 								if(_xmlPres.elements().length() == 0){
 									bandMod = false;
-									Alert.show("No es posible modificar la información. La solicitud ya fue Autorizada.",titulo,4,null,null,global.iAlert);
+									du.mostrarMensaje("No es posible modificar la información. La solicitud ya fue Autorizada.",titulo,4,null,null,global.iAlert);
 								}
 								du.rCursor();
 								du.closeWs(wsCat);
@@ -250,7 +250,7 @@
 						llenaRegistros();
 					}
 					else
-						Alert.show("Error en la carga de Datos",titulo,4,null,null,global.iAlert);
+						du.mostrarMensaje("Error en la carga de Datos",titulo,4,null,null,global.iAlert);
 				});
 				params[0] = cdgAcred;
 				params[1] = ciclo;
@@ -325,7 +325,7 @@
 						pdfE.cargaPdf(consulta);
 					}
 					else{
-						Alert.show(res,titulo,4,null,null,global.iAlert);
+						du.mostrarMensaje(res,titulo,4,null,null,global.iAlert);
 					}
 				});
 				wsCC.getEjecutaConsulta.send("C", acred, "I", global.obtenerUsuario());
@@ -348,7 +348,7 @@
 						validaFinal();
 				}
 				else
-					Alert.show("No es posible modificar el registro de la solicitud.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("No es posible modificar el registro de la solicitud.",titulo,4,null,null,global.iAlert);
 			}
 			
 			//funcion que da formato a la informacion que sera almacenada
@@ -375,9 +375,9 @@
 					montos[i] = cantSolic;
 				else{
 					if(cantSolic < montoMin)
-						Alert.show("El acreditado no alcanza el monto mínimo permitido",titulo,4,null,null,global.iAlert);
+						du.mostrarMensaje("El acreditado no alcanza el monto mínimo permitido",titulo,4,null,null,global.iAlert);
 					else if(cantSolic > montoMax)
-						Alert.show("El acreditado supera el monto máximo permitido",titulo,4,null,null,global.iAlert);
+						du.mostrarMensaje("El acreditado supera el monto máximo permitido",titulo,4,null,null,global.iAlert);
 					return false;					
 				} 
 				//Asignaciones en la etapa de registro de la solicitud
@@ -394,9 +394,9 @@
 						cantAutorAcred[i] = cantAutor;
 					else{
 						if(cantAutor < montoMin)
-							Alert.show("El acreditado no alcanza el monto mínimo permitido",titulo,4,null,null,global.iAlert);
+							du.mostrarMensaje("El acreditado no alcanza el monto mínimo permitido",titulo,4,null,null,global.iAlert);
 						else if(cantAutor > montoMax)
-							Alert.show("El acreditado supera el monto máximo permitido",titulo,4,null,null,global.iAlert);
+							du.mostrarMensaje("El acreditado supera el monto máximo permitido",titulo,4,null,null,global.iAlert);
 						return false;
 					} 
 					//Asigna la situacion de la solicitud a cada cliente
@@ -426,7 +426,7 @@
 													 global.obtenerUsuario(), info.formaEntre, info.nombreCheq, info.cdgCb, info.tipoDes, 
 													 info.multPerio, info.diaEsp, coord, promotor, info.tasaFija, acred, montos, proyInv, emplGenH, emplGenM, 
 													 emplSostH, emplSostM, info.calle, info.cdgLugarEntFed, info.cdgLugarMun, info.cdgLugarLoc, info.cdgLugarCol,
-													 info.horario, info.reunion, info.autorCrr, info.secuencia, info.aval);
+													 info.horario, info.reunion, info.autorCrr, info.secuencia, info.aval, info.naturaleza);
 					}
 					//Servicio invocado en la etapa de evaluacion de la solicitud
 					else if(currentState == 'evaluacion'){
@@ -439,7 +439,7 @@
 											   		global.obtenerUsuario(), info.formaEntre, info.nombreCheq, info.multPerio, info.diaEsp, coord, promotor, 
 											   		info.tasaFija, acred, montos, proyInv, situacionAcred, rechazo, cantAutorAcred, info.calle, info.cdgLugarEntFed,
 											  	 	info.cdgLugarMun, info.cdgLugarLoc, info.cdgLugarCol, info.horario, info.reunion, info.autorCrr, info.secuencia,
-											  	 	info.aval);
+											  	 	info.aval, info.naturaleza);
 					}
 				}
 			}
@@ -484,6 +484,7 @@
 				info.solicitado = _xmlSolic.Table[0].CANTSOLIC;
 				info.autorizado = _xmlSolic.Table[0].CANTAUTOR;
 				info.moneda = _xmlSolic.Table[0].CDGMO;
+				info.naturaleza = _xmlSolic.Table[0].NATURALEZA;
 				
 				//Datos del calendario de la solicitud
 				info.periodicidad = _xmlSolic.Table[0].PERIODICIDAD;
@@ -543,7 +544,7 @@
 				if(formDatosGralSolic.situacion.selectedValue == 'S')
 					enviar();
 				else
-					Alert.show("No es posible guardar los cambios realizados en la solicitud.\n\nModifique la situación seleccionada actualmente.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("No es posible guardar los cambios realizados en la solicitud.\n\nModifique la situación seleccionada actualmente.",titulo,4,null,null,global.iAlert);
 			}
 			
 			private function muestraTablaAmort(editable:Boolean = false):void{
@@ -555,13 +556,13 @@
 				comTablaAmort.init(cdgAcred, txtAcred.text, txtCiclo.text, tipoCred, editable);
 			}
 			
-			public function registraInfoSolic(cdgAcred:String, nomAcred:String, munic:String, coord:String, nomCoord:String, promotor:String):void{
+			public function registraInfoSolic(cdgAcred:String, nomAcred:String, coord:String, nomCoord:String, promotor:String):void{
 				tipoAccion = 1;
 				init();
 				var estatus:String;
 				if (currentState != null)
 					estatus = currentState.toString();
-				var fecSolic:String = global.formatoFecha(global.obtenerFechaSistema());
+				var fecSolic:String = global.formatearFecha(global.obtenerFechaSistema());
 				this.coord = coord;
 				//ASIGNACION DE CODIGO DE ACREDITADO
 				this.cdgAcred = cdgAcred;
@@ -626,7 +627,7 @@
 							wsMail.setEnviaEmailEvaluacion.send(emailDest,"Evaluación de Crédito",resultado);
 						}
 						else
-							Alert.show("No se ha encontrado la Evaluación del Área de Crédito",titulo,4,null,null,global.iAlert);
+							du.mostrarMensaje("No se ha encontrado la Evaluación del Área de Crédito",titulo,4,null,null,global.iAlert);
 					});
 					params[0] = this.cdgAcred;
 					params[1] = this.ciclo;
@@ -634,7 +635,7 @@
 					wsCat.getInfoGeneral.send(8, params);*/
 				}
 				else
-					Alert.show(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
+					du.mostrarMensaje(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
 			}
 			
 			private function setAccionSolic(event:ResultEvent):void{
@@ -646,13 +647,13 @@
 				if (res.substr(0,1) == "1")
 					cerrar();
 				else
-					Alert.show(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
+					du.mostrarMensaje(res.substr(2,res.length -1),titulo,4,null,null,global.iAlert);		
 			}
 			
 			//Funcion que valida que los registros autorizados tengan una cantidad mayor a 0
 			public function validaAutorizado():Boolean{
 				if(info.situacion == 'A' && info.autorizado == 0){
-					Alert.show("El préstamo del acreditado fue autorizado sin monto.\n\nVerifique la información capturada.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("El préstamo del acreditado fue autorizado sin monto.\n\nVerifique la información capturada.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				return true;
@@ -667,7 +668,7 @@
 					info.guardaRecargos == true && info.guardaEntre == true)
 					guardaSolic();
 				else
-					Alert.show("Debe capturar los datos requeridos.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Debe capturar los datos requeridos.",titulo,4,null,null,global.iAlert);
 			}
 			
 			public function validaMonto(event:Event):void{	
@@ -681,7 +682,7 @@
 			//Funcion que valida que los registros solicitados tengan una cantidad mayor a 0
 			public function validaSolicitado():Boolean{
 				if(info.situacion == 'S' && info.solicitado == 0){
-					Alert.show("La solicitud del acreditado fue registrada sin monto.\n\nVerifique la información capturada.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("La solicitud del acreditado fue registrada sin monto.\n\nVerifique la información capturada.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				return true;
