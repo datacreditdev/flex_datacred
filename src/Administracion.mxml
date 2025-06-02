@@ -325,7 +325,7 @@
 						txtPwdAnt.setFocus();
 						var ingreso:String = _Ult_Acceso_Fecha != null? "\n\nÚltimo acceso al sistema " + global.formatearFecha(_Ult_Acceso_Fecha)+ "." : "";
 						var est:String = "\n\nIntroduzca una contraseña de 8 a 12 caracteres, que como mínimo tenga una letra y un número. Dicha contraseña no debe iniciar con un valor numérico";
-						du.mostrarMensaje("Es necesario modificar la contraseña debido a que ha superado el periodo de vigencia." + ingreso + est,"Mantenimiento de Usuario",4,null,null,global.iAlert);								
+						du.mostrarMensaje("Es necesario modificar la contraseña debido a que ha superado el periodo de vigencia." + ingreso + est, tituloUsuario, 4, null, null, global.iAlert);								
 						return;	
 					}
 					
@@ -556,28 +556,28 @@
 		
 		private function validaMod():Boolean{
 			if(txtPwdAnt.text == ""){
-				du.mostrarMensaje("Debe capturar la contraseña anterior.","Mantenimiento de Usuario",4,null,null,global.iAlert);
+				du.mostrarMensaje("Debe capturar la contraseña anterior.", tituloUsuario, 4, null, null, global.iAlert);
 				return false;
 			}
 			if(txtPwdNuevo.text == ""){
-				du.mostrarMensaje("Debe capturar la nueva contraseña.","Mantenimiento de Usuario",4,null,null,global.iAlert);
+				du.mostrarMensaje("Debe capturar la nueva contraseña.", tituloUsuario, 4, null, null, global.iAlert);
 				return false;
 			}
 			if(txtConfPwd.text == ""){
-				du.mostrarMensaje("Debe capturar la confirmación de contraseña.","Mantenimiento de Usuario",4,null,null,global.iAlert);
+				du.mostrarMensaje("Debe capturar la confirmación de contraseña.", tituloUsuario, 4, null, null, global.iAlert);
 				return false;
 			}
 			if(txtPwdNuevo.text != txtConfPwd.text){
-				du.mostrarMensaje("La nueva contraseña no coincide con su confirmación.","Mantenimiento de Usuario",4,null,null,global.iAlert);
+				du.mostrarMensaje("La nueva contraseña no coincide con su confirmación.", tituloUsuario, 4, null, null, global.iAlert);
 				return false;
 			}
 			if(txtPwdNuevo.text == txtPwdAnt.text){
-				du.mostrarMensaje("Debe capturar una nueva contraseña diferente de la anterior.","Mantenimiento de Usuario",4,null,null,global.iAlert);
+				du.mostrarMensaje("Debe capturar una nueva contraseña diferente de la anterior.", tituloUsuario, 4, null, null, global.iAlert);
 				return false;
 			}
 			var arrayResult:Array = Validator.validateAll([vPass]);
             if(arrayResult.length > 0){
-                du.mostrarMensaje("Formato de la nueva contraseña incorrecto.\n\nIntroduzca una contraseña de 8 a 12 caracteres, que como mínimo tenga una letra y un número. Dicha contraseña no debe iniciar con un valor numérico","Mantenimiento de Usuario",4,null,null,global.iAlert);
+                du.mostrarMensaje("Formato de la nueva contraseña incorrecto.\n\nIntroduzca una contraseña de 8 a 12 caracteres, que como mínimo tenga una letra y un número. Dicha contraseña no debe iniciar con un valor numérico", tituloUsuario, 4, null, null, global.iAlert);
                 return false;
             }
 			return true;
