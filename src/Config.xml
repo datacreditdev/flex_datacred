@@ -9,8 +9,9 @@
 	<wsdlCont>http://localhost/ws_reportes_datacred/serviceCont.asmx?wsdl</wsdlCont>
 	<wsdlServ>http://localhost/ws_servicios_datacred/Service.asmx?wsdl</wsdlServ>
 	<wsdlMail>http://datacredit.webredirect.org/ws_servicios_datalatam1/ServiceMail.asmx?wsdl</wsdlMail>
+	<wsdlExp>http://localhost/ws_servicios_datacred/Uploader.ashx</wsdlExp>
 	<wsdlExpXls>http://localhost/ExpExcelJson/ExcelLib.aspx</wsdlExpXls>
 	<wsdlCC>http://150.150.23.11/ws_consCirc_datalatam1/service.asmx?wsdl</wsdlCC>
 	
-	<urlDocs>http://localhost/DOCS_LATAM1/</urlDocs>
+	<urlDocs>http://localhost/DOCS_DATACRED/</urlDocs>
 </Configuration>
