@@ -65,7 +65,9 @@
 	  	private function __onUpload():void{
 	    	var myRequest:URLRequest = new URLRequest(global.urlExp);
 	    	var variables:URLVariables = new URLVariables();
-	    	this.repo = txtDirectorio.text != ""? txtCodigo.text + "\\" + txtDirectorio.text: txtCodigo.text;
+	    	//this.repo = txtDirectorio.text != ""? txtCodigo.text + "\\" + txtDirectorio.text: txtCodigo.text;
+	    	this.repo = txtDirectorio.text != ""? "/" + txtDirectorio.text: "/";
+	    	variables.codigo = txtCodigo.text;
 	    	variables.directorio = this.repo;
 	    	myRequest.data = variables;
 	    	myRequest.method = URLRequestMethod.POST;

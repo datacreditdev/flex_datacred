@@ -88,7 +88,7 @@
 					du.mostrarMensaje("No se encontraron expedientes relacionados con el acreditado.",titulo,4,null,null,global.iAlert);
 			}
 			
-			private function muestraDocumentos():void{
+			private function mostrarDocumentos():void{
 				if(cboRepo.selectedIndex > 0){
 					var repo:String = cboRepo.selectedItem.id;
 					this.currentState = "vista";
@@ -105,6 +105,6 @@
 	</mx:Script>
 	<mx:Canvas id="cnvRepo" x="283.5" y="10" width="300" height="50" styleName="canvasMod">
 		<mx:Label id="lblRepo" text="Expediente:" x="34.5" y="14"/>
-		<mx:ComboBox id="cboRepo" labelField="descripcion" x="103.5" y="11" change="muestraDocumentos()"/>	
+		<mx:ComboBox id="cboRepo" labelField="descripcion" x="103.5" y="11" change="mostrarDocumentos()"/>	
 	</mx:Canvas>
 </mx:TitleWindow>
