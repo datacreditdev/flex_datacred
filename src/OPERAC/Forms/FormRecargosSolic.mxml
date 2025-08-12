@@ -101,7 +101,7 @@
 			}
 			
 			public function enviarDatosSolic(formData:DatosSolic):void{
-				//var invalidArray:Array = Validator.validateAll([nombreV, fechaV, coordinacionV, entFedV, municipioV, localidadV, coloniaV]);
+				//var invalidArray:Array = Validator.validateAll([]);
 				
 				//if(invalidArray.length == 0){	
 				if(txtTasaFija.text != "")

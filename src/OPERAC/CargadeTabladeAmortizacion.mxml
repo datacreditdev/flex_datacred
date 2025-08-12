@@ -189,6 +189,12 @@
          	}       		        		        
         }  
         
+        private function formatearMontoGrid(item:Object, column:DataGridColumn):String{
+			var result:String;
+            result = global.formatearMoneda(item[column.dataField]);
+            return result;
+		}
+        
         private function addProperty(cellObject:Object,index:int,cellValue:String):void{
             if(index == 0)
                 cellObject.NOPAGO = cellValue;
@@ -301,9 +307,9 @@
 			<mx:columns>
 				<mx:DataGridColumn headerText="NUMERO PAGO" dataField="NOPAGO" width="110"/>
 				<mx:DataGridColumn headerText="FECHA" dataField="FECHA" width="110"/>
-				<mx:DataGridColumn headerText="IMPORTE" dataField="IMPORTE" width="110"/>
-				<mx:DataGridColumn headerText="CAPITAL" dataField="CAPITAL" width="110"/>
-				<mx:DataGridColumn headerText="INTERES" dataField="INTERES" width="110"/>			
+				<mx:DataGridColumn headerText="IMPORTE" dataField="IMPORTE" width="110" labelFunction="formatearMontoGrid"/>
+				<mx:DataGridColumn headerText="CAPITAL" dataField="CAPITAL" width="110" labelFunction="formatearMontoGrid"/>
+				<mx:DataGridColumn headerText="INTERES" dataField="INTERES" width="110" labelFunction="formatearMontoGrid"/>			
 			</mx:columns>
 		</mx:DataGrid>
 		<mx:Label id="lblResultado" x="48.4" y="358.95" width="526.15" fontStyle="italic" fontWeight="bold" fontSize="12" textAlign="center"/>

@@ -217,7 +217,7 @@
 	]]>
 	</mx:Script>
 	
-	<mx:NumberValidator id="numVal" property="text" precision="2" required="false"
+	<mx:NumberValidator id="numVal" property="text" precision="6" required="false"
         allowNegative="true" domain="real" decimalSeparator="." thousandsSeparator=","/>
 	
 	<mx:Canvas id="cnvMetodoCobro" x="105" y="7" width="500" height="75" styleName="canvasMod">
