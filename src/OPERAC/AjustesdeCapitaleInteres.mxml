@@ -29,7 +29,6 @@
 			public var _xmlInfo:XML = new XML();
 			public var _xmlJust:XML = new XML();
 			
-			private var wsMS:WebService;	
 			private var titulo:String;
 			private var codigo:String;
 			private var tipoCred:String;
@@ -104,6 +103,7 @@
 			
 			public function enviar():void{
 				if(valida()){
+					var wsMS:WebService = new WebService;
 					var capital:Number;
 					var interes:Number;
 					var moratorios:Number;
@@ -118,7 +118,7 @@
 					justifica = cboJustifica.selectedItem.id;
 					observaciones = txtObs.text;
 					
-					initConexion();
+					du.initWsMS(wsMS);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsMS,function(evt:ResultEvent):void {																				
@@ -169,8 +169,10 @@
 			public function initApp():void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
-				global = new Globales();
+				
 				du = new Utils();
+				global = new Globales();
+				
 				titulo = "Registro de Ajustes";
 				tipoCred = "I";
 				lblTitulo.text = titulo.toUpperCase();
@@ -197,12 +199,6 @@
 				//Obtiene Justificaciones de Ajuste
 				wsCat.getCatalogoGral.send(21, params);
 			}
-			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}			
 			
 			private function limpiar():void{
 				var fec:Date = global.obtenerFechaSistema();

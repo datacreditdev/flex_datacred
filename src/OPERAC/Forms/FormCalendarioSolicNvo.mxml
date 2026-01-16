@@ -76,6 +76,7 @@
 			}
 			
 			public function cargaParamsProd(_xmlParam:XML):void{
+				txtDiasGracia.text = "0";
 				periodicidad.selectedValue = _xmlParam.Table[0].PERIODICIDAD;
 				txtMultiplos.text = _xmlParam.Table[0].MULTPER;
 				txtPagoCapital.text = _xmlParam.Table[0].PERIGRCAP;

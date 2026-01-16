@@ -22,7 +22,6 @@
 
 			private var _xmlRep:XML =  new XML();
 			
-			public var wsMS:WebService;
 			public var fecIni:String;
 			public var fecFin:String;
 			public var titulo:String;
@@ -31,18 +30,21 @@
 			private var global:Globales;
 			
 			private function generar():void{
-				if(valida() == true){			
-					var fecAux:Date = dtfFecha.selectedDate;		
-					fecIni = global.formatearFecha(new Date(fecAux.fullYear,fecAux.month,fecAux.date - 6));
+				if(valida()){			
+					var wsRep:WebService = new WebService();
+					var fecAux:String = dtfFecha.text;
+					fecIni = "01/" + dtfFecha.text.substr(3,2) + "/" + dtfFecha.text.substr(6,4); 
 					fecFin = dtfFecha.text; 
+					
 					global.bloquear();
-					initConexion();
+					du.initWsRep(wsRep);
 					du.sCursor();
 								
-					du.ejecutaWsMethod(wsMS,function(evt:ResultEvent):void {											
+					du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
 						_xmlRep = new XML(evt.result.toString());									
+						
 						du.rCursor();
-						du.closeWs(wsMS);
+						du.closeWs(wsRep);
 							
 						dgReporte.dataProvider = null;
 														
@@ -58,7 +60,7 @@
 							du.mostrarMensaje("No se encontraron registros que coincidan con los criterios de consulta.\n\nVerifique los datos seleccionados.",titulo,4,null,null,global.iAlert);
 						}
 					});
-					wsMS.getRepCirculoCredito.send(fecIni, fecFin, global.obtenerUsuario());
+					wsRep.getRepCirculoCredito.send(fecIni, fecFin, global.obtenerUsuario());
 				}
 			}
 		
@@ -67,20 +69,15 @@
 				 ExternalInterface.call("console.log", "complete, se ha terminado de generar el archivo");
 				 global.desbloquear();	
 			}
+			
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Circulo de Crédito";
 				lblTitulo.text = titulo.toUpperCase();
 				limpiar();
 			}		
 			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsMS.loadWSDL();
-			}	
-		
 			private function limpiar():void{
 				var fec:Date;
 				fec = global.obtenerFechaSistema();
@@ -107,98 +104,117 @@
 	<mx:Label x="18" y="34" text="Criterios de Selección" width="124.25"/>
 	<mx:DataGrid id="dgReporte" x="17.95" y="166" width="763.05" height="165" visible="false" horizontalScrollPolicy="on">
 		<mx:columns>
-			<mx:DataGridColumn headerText="ClaveOtorgante" dataField="CVE_OTORGANTE"/>
+			<mx:DataGridColumn headerText="Otorgante" dataField="CVE_OTORGANTE"/>
+			<mx:DataGridColumn headerText="OtorganteAnterior"/>
 			<mx:DataGridColumn headerText="NombreOtorgante" dataField="NOM_OTORGANTE"/>
-			<mx:DataGridColumn headerText="IdentificadorDeMedio" dataField="ID_MEDIO"/>
-			<mx:DataGridColumn headerText="FechaExtraccion" dataField="FECHA_EXT"/>			
-			<mx:DataGridColumn headerText="NotaOtorgante" dataField="NOTA_OTORGANTE"/>
+			<mx:DataGridColumn headerText="Institucion" dataField="INSTITUCION"/>
+			<mx:DataGridColumn headerText="Formato" dataField="FORMATO"/>
+			<mx:DataGridColumn headerText="FechaGeneracion" dataField="FECHA_EXT"/>
+			<mx:DataGridColumn headerText="PeriodoQueReporta" dataField="PERIODO"/>
 			<mx:DataGridColumn headerText="Version" dataField="VERSION"/>
-			<mx:DataGridColumn headerText="ApellidoPaterno" dataField="PATERNO"/>
-			<mx:DataGridColumn headerText="ApellidoMaterno" dataField="MATERNO"/>
-			<mx:DataGridColumn headerText="ApellidoAdicional" dataField="APELL_EXTRA"/>
-			<mx:DataGridColumn headerText="Nombres" dataField="NOMBRES"/>
-			<mx:DataGridColumn headerText="FechaNacimiento" dataField="FECHA_NACIMIENTO"/>
 			<mx:DataGridColumn headerText="RFC" dataField="RFC"/>
 			<mx:DataGridColumn headerText="CURP" dataField="CURP"/>
-			<mx:DataGridColumn headerText="NumeroSeguridadSocial" dataField="NSS"/>
+			<mx:DataGridColumn headerText="Compañia" dataField="NOMBRES"/>
+			<mx:DataGridColumn headerText="Nombre 1" dataField="NOMBRE1"/>
+			<mx:DataGridColumn headerText="Nombre 2" dataField="NOMBRE2"/>
+			<mx:DataGridColumn headerText="ApellidoPaterno" dataField="PATERNO"/>
+			<mx:DataGridColumn headerText="ApellidoMaterno" dataField="MATERNO"/>
 			<mx:DataGridColumn headerText="Nacionalidad" dataField="NACIONALIDAD"/>
-			<mx:DataGridColumn headerText="Residencia" dataField="RESIDENCIA"/>
-			<mx:DataGridColumn headerText="NumeroLicenciaConducir" dataField="NO_LICENCIA_COND"/>
-			<mx:DataGridColumn headerText="EstadoCivil" dataField="EDO_CIVIL"/>
-			<mx:DataGridColumn headerText="Sexo" dataField="SEXO"/>
-			<mx:DataGridColumn headerText="ClaveElectorIFE" dataField="IDENT"/>
-			<mx:DataGridColumn headerText="NumeroDependientes" dataField="NO_DEPEN"/>
-			<mx:DataGridColumn headerText="FechaDefuncion" dataField="FECHA_DEF"/>
-			<mx:DataGridColumn headerText="IndicadorDefuncion" dataField="IND_DEFUN"/>
-			<mx:DataGridColumn headerText="TipoPersona" dataField="TIPO_PERSONA"/>
-			<mx:DataGridColumn headerText="Direccion" dataField="DIRECCION"/>
-			<mx:DataGridColumn headerText="ColoniaPoblacion" dataField="COLONIA"/>
-			<mx:DataGridColumn headerText="DelegacionMunicipio" dataField="MUNICIPIO"/>
+			<mx:DataGridColumn headerText="CalificacionCartera" dataField="CALIFICACION"/>
+			<mx:DataGridColumn headerText="ClaveBANXICO1" dataField="CLAVE_BANXICO_1"/>
+			<mx:DataGridColumn headerText="ClaveBANXICO2" dataField="CLAVEBANXICO2"/>
+			<mx:DataGridColumn headerText="ClaveBANXICO3" dataField="CLAVEBANXICO3"/>
+			<mx:DataGridColumn headerText="Direccion1" dataField="DIRECCION"/>
+			<mx:DataGridColumn headerText="Direccion2"/>
+			<mx:DataGridColumn headerText="Colonia" dataField="COLONIA"/>
+			<mx:DataGridColumn headerText="Deleg/Mun" dataField="MUNICIPIO"/>
 			<mx:DataGridColumn headerText="Ciudad" dataField="LOCALIDAD"/>
 			<mx:DataGridColumn headerText="Estado" dataField="ESTADO"/>
 			<mx:DataGridColumn headerText="CP" dataField="CP"/>
-			<mx:DataGridColumn headerText="FechaResidencia" dataField="FECHA_RES"/>
-			<mx:DataGridColumn headerText="NumeroTelefono" dataField="TELEFONO"/>
-			<mx:DataGridColumn headerText="TipoDomicilio" dataField="TIPO_DOM"/>
-			<mx:DataGridColumn headerText="TipoAsentamiento" dataField="TIPO_ASENT"/>
-			<mx:DataGridColumn headerText="NombreEmpresa" dataField="NOMBRE_EMPRESA"/>
-			<mx:DataGridColumn headerText="Direccion" dataField="DIR_EMP"/>
-			<mx:DataGridColumn headerText="ColoniaPoblacion" dataField="COL_EMP"/>
-			<mx:DataGridColumn headerText="DelegacionMunicipio" dataField="DELEG_EMP"/>
-			<mx:DataGridColumn headerText="Ciudad" dataField="CIUDAD_EMP"/>			
-			<mx:DataGridColumn headerText="Estado" dataField="EDO_EMP"/>
-			<mx:DataGridColumn headerText="CP" dataField="CP_EMP"/>
-			<mx:DataGridColumn headerText="NumeroTelefono" dataField="TEL_EMP"/>
-			<mx:DataGridColumn headerText="Extension" dataField="EXT_TEL_EMP"/>
-			<mx:DataGridColumn headerText="Fax" dataField="FAX"/>
-			<mx:DataGridColumn headerText="Puesto" dataField="PUESTO"/>
-			<mx:DataGridColumn headerText="FechaContratacion" dataField="FECHA_CONT"/>
-			<mx:DataGridColumn headerText="ClaveMoneda" dataField="MONEDA"/>
-			<mx:DataGridColumn headerText="SalarioMensual" dataField="SALARIO_MENS"/>
-			<mx:DataGridColumn headerText="FechaUltimoDiaEmpleo" dataField="FECHA_ULT_EMP"/>
-			<mx:DataGridColumn headerText="FechaVerificacionEmpleo" dataField="FECHA_VERIF_EMP"/>
-			<mx:DataGridColumn headerText="ClaveActualOtorgante" dataField="CVE_OTORGANTE"/>
-			<mx:DataGridColumn headerText="NombreOtorgante" dataField="NOM_OTORGANTE"/>
-			<mx:DataGridColumn headerText="CuentaActual" dataField="CTA_ACTUAL"/>
-			<mx:DataGridColumn headerText="TipoResponsabilidad" dataField="TIPO_RESP"/>
-			<mx:DataGridColumn headerText="TipoCuenta" dataField="TIPO_CUENTA"/>
-			<mx:DataGridColumn headerText="TipoContrato" dataField="TIPO_CONTRATO"/>
-			<mx:DataGridColumn headerText="ClaveUnidadMonetaria" dataField="CLAVE_MONE"/>
-			<mx:DataGridColumn headerText="ValorActivoValuacion" dataField="VALOR_VALUA"/>
-			<mx:DataGridColumn headerText="NumeroPagos" dataField="NUMERO_PAGOS"/>
+			<mx:DataGridColumn headerText="Telefono" dataField="TELEFONO"/>
+			<mx:DataGridColumn headerText="Extension"/>
+			<mx:DataGridColumn headerText="Fax"/>
+			<mx:DataGridColumn headerText="TipoCliente" dataField="TIPO_CLIENTE"/>
+			<mx:DataGridColumn headerText="EdoExtranjero"/>
+			<mx:DataGridColumn headerText="Pais" dataField="PAIS"/>
+			<mx:DataGridColumn headerText="TelefonoMovil"/>
+			<mx:DataGridColumn headerText="CorreoElectronico"/>
+			
+			<mx:DataGridColumn headerText="RFC"/>
+			<mx:DataGridColumn headerText="CURP"/>
+			<mx:DataGridColumn headerText="NombreCompañia"/>
+			<mx:DataGridColumn headerText="Nombre 1"/>
+			<mx:DataGridColumn headerText="Nombre 2"/>
+			<mx:DataGridColumn headerText="ApellidoPaternoAccionista"/>
+			<mx:DataGridColumn headerText="ApellidoMaternoAccionista"/>
+			<mx:DataGridColumn headerText="Porcentaje"/>
+			<mx:DataGridColumn headerText="Direccion1"/>
+			<mx:DataGridColumn headerText="Direccion2"/>
+			<mx:DataGridColumn headerText="Colonia"/>
+			<mx:DataGridColumn headerText="Deleg/Mun"/>
+			<mx:DataGridColumn headerText="Ciudad"/>
+			<mx:DataGridColumn headerText="Estado"/>
+			<mx:DataGridColumn headerText="CP"/>
+			<mx:DataGridColumn headerText="Telefono"/>
+			<mx:DataGridColumn headerText="Extension"/>
+			<mx:DataGridColumn headerText="Fax"/>
+			<mx:DataGridColumn headerText="TipoCliente"/>
+			<mx:DataGridColumn headerText="EdoExtranjero"/>
+			<mx:DataGridColumn headerText="Pais"/>
+			
+			<mx:DataGridColumn headerText="RFC" dataField="RFC"/>
+			<mx:DataGridColumn headerText="ExperienciasCrediticias"/>
+			<mx:DataGridColumn headerText="NumContrato" dataField="CTA_ACTUAL"/>
+			<mx:DataGridColumn headerText="NumContratoAnterior"/>
+			<mx:DataGridColumn headerText="FechaApertura" dataField="FECHA_APERT"/>
+			<mx:DataGridColumn headerText="PlazoEnMeses" dataField="NUMERO_PAGOS"/>
+			<mx:DataGridColumn headerText="TipoCredito" dataField="TIPO_CREDITO"/>
+			<mx:DataGridColumn headerText="SaldoInicial" dataField="MONTO_CRED"/>
+			<mx:DataGridColumn headerText="Moneda" dataField="CLAVE_MONE"/>
+			<mx:DataGridColumn headerText="NumPagos" dataField="NUMERO_PAGOS"/>
 			<mx:DataGridColumn headerText="FrecuenciaPagos" dataField="FREC_PAGOS"/>
-			<mx:DataGridColumn headerText="MontoPagar" dataField="MONTO_PAGAR"/>
-			<mx:DataGridColumn headerText="FechaAperturaCuenta" dataField="FECHA_APERT"/>
+			<mx:DataGridColumn headerText="ImportePagos" dataField="MONTO_PAGOS"/>
 			<mx:DataGridColumn headerText="FechaUltimoPago" dataField="FEC_ULT_PAGO"/>
-			<mx:DataGridColumn headerText="FechaUltimaCompra" dataField="FECHA_ULT_COMPRA"/>
-			<mx:DataGridColumn headerText="FechaCierreCuenta" dataField="FEC_CIERRE_CTA"/>
-			<mx:DataGridColumn headerText="FechaCorte" dataField="FECHA_CORTE"/>
-			<mx:DataGridColumn headerText="Garantia" dataField="GAR"/>
-			<mx:DataGridColumn headerText="CreditoMaximo" dataField="CREDITOMAX"/>
-			<mx:DataGridColumn headerText="SaldoActual" dataField="SALDO"/>
-			<mx:DataGridColumn headerText="LimiteCredito" dataField="LIM_CRED"/>
-			<mx:DataGridColumn headerText="SaldoVencido" dataField="SALDO_VENCIDO"/>
-			<mx:DataGridColumn headerText="NumeroPagosVencidos" dataField="NUM_PAGOS_VENCI"/>
-			<mx:DataGridColumn headerText="PagoActual" dataField="PAGO_ACT"/>
-			<mx:DataGridColumn headerText="HistoricoPagos" dataField="HIST_PAGOS"/>
-			<mx:DataGridColumn headerText="ClavePrevencion" dataField="CLAVE_PREVE"/>
-			<mx:DataGridColumn headerText="TotalPagosReportados" dataField="TOT_PAGOS_REP"/>
-			<mx:DataGridColumn headerText="ClaveAnteriorOtorgante" dataField="CVE_ANT_OTOR"/>
-			<mx:DataGridColumn headerText="NombreAnteriorOtorgante" dataField="NOM_ANT_OTOR"/>
-			<mx:DataGridColumn headerText="NumeroCuentaAnterior" dataField="NUM_CTA_ANT"/>
-			<mx:DataGridColumn headerText="FechaPrimerIncumplimiento" dataField="FEC_INCUMP"/>
+			<mx:DataGridColumn headerText="FechaReestructura"/>
+			<mx:DataGridColumn headerText="PagoEfectivo"/>
+			<mx:DataGridColumn headerText="FechaLiquidacion" dataField="FEC_CIERRE_CTA"/>
+			<mx:DataGridColumn headerText="Quita"/>
+			<mx:DataGridColumn headerText="Dacion"/>
+			<mx:DataGridColumn headerText="QuebrantoCastigo"/>
+			<mx:DataGridColumn headerText="ClaveObservacion" dataField="CLAVE_OBS"/>
+			<mx:DataGridColumn headerText="Especiales"/>
+			
+			<mx:DataGridColumn headerText="Fecha1erIncumplimiento" dataField="FEC_INCUMP"/>
 			<mx:DataGridColumn headerText="SaldoInsoluto" dataField="SDO_INSOLUTO"/>
-			<mx:DataGridColumn headerText="MontoUltimoPago" dataField="MONTO_ULT_PAGO"/>
-			<mx:DataGridColumn headerText="PlazoMeses" dataField="PLAZO_MES"/>
-			<mx:DataGridColumn headerText="MontoCreditoOriginacion" dataField="MONTO_CRED"/>
-			<mx:DataGridColumn headerText="TotalSaldosActuales" dataField="TOT_SDOS_ACT"/>
-			<mx:DataGridColumn headerText="TotalSaldosVencidos" dataField="TOT_SDOS_VENC"/>
-			<mx:DataGridColumn headerText="TotalElementosNombreReportados" dataField="TOT_NOM_REP"/>
-			<mx:DataGridColumn headerText="TotalElementosDireccionReportados" dataField="TOT_DIR_REP"/>
-			<mx:DataGridColumn headerText="TotalElementosEmpleoReportados" dataField="TOT_EMP_REP"/>
-			<mx:DataGridColumn headerText="TotalElementosCuentaReportados" dataField="TOT_CTA_REP"/>
-			<mx:DataGridColumn headerText="NombreOtorgante" dataField="NOM_OTOR"/>
-			<mx:DataGridColumn headerText="DomicilioDevolucion" dataField="DIR_DEVOL" width="1000"/>
+			<mx:DataGridColumn headerText="CreditoMaximoUtilizado" dataField="CREDITOMAX"/>
+			<mx:DataGridColumn headerText="FechaIngresoCarteraVencida" dataField="FEC_INGRESO"/>
+			
+			<mx:DataGridColumn headerText="RFC" dataField="RFC"/>
+			<mx:DataGridColumn headerText="NumContrato" dataField="CTA_ACTUAL"/>
+			<mx:DataGridColumn headerText="DiasVencidos" dataField="NUM_PAGOS_VENCI"/>
+			<mx:DataGridColumn headerText="Cantidad" dataField="SALDO"/>
+			<mx:DataGridColumn headerText="Intereses" dataField="SALDO_INTERES"/>
+			
+			<mx:DataGridColumn headerText="RFC"/>
+			<mx:DataGridColumn headerText="CURP"/>
+			<mx:DataGridColumn headerText="NombreCompañia"/>
+			<mx:DataGridColumn headerText="Nombre 1"/>
+			<mx:DataGridColumn headerText="Nombre 2"/>
+			<mx:DataGridColumn headerText="ApellidoPaternoAval"/>
+			<mx:DataGridColumn headerText="ApellidoMaternoAval"/>
+			<mx:DataGridColumn headerText="Direccion1"/>
+			<mx:DataGridColumn headerText="Direccion2"/>
+			<mx:DataGridColumn headerText="Colonia"/>
+			<mx:DataGridColumn headerText="Deleg/Mun"/>
+			<mx:DataGridColumn headerText="Ciudad"/>
+			<mx:DataGridColumn headerText="Estado"/>
+			<mx:DataGridColumn headerText="CP"/>
+			<mx:DataGridColumn headerText="Telefono"/>
+			<mx:DataGridColumn headerText="Extension"/>
+			<mx:DataGridColumn headerText="Fax"/>
+			<mx:DataGridColumn headerText="TipoCliente"/>
+			<mx:DataGridColumn headerText="EdoExtranjero"/>
+			<mx:DataGridColumn headerText="Pais"/>
 		</mx:columns>
 	</mx:DataGrid>
 </mx:Canvas>

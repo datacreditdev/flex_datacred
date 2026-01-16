@@ -28,7 +28,6 @@
 			public var _xmlInfo:XML = new XML();
 			public var _xmlJust:XML = new XML();
 			
-			public var wsMS:WebService;
 			private var global:Globales;
 			private var du:Utils;
 			private var titulo:String;
@@ -91,6 +90,7 @@
 			
 			public function enviar():void{
 				if(valida()){
+					var wsMS:WebService = new WebService;
 					var comision:Number;
 					var seguro:Number;
 					var fecha:String;
@@ -103,7 +103,7 @@
 					justifica = cboJustifica.selectedItem.id;
 					observaciones = txtObs.text;
 					
-					initConexion();
+					du.initWsMS(wsMS);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsMS,function(evt:ResultEvent):void {																				
@@ -154,8 +154,10 @@
 			public function initApp():void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
-				global = new Globales();
+				
 				du = new Utils();
+				global = new Globales();
+				
 				tipoCred = "I";
 				titulo = "Registro de Ajustes (Comisión y Seguro)";
 				lblTitulo.text = titulo.toUpperCase();
@@ -182,12 +184,6 @@
 				params[0] = "C";
 				wsCat.getCatalogoGral.send(21, params);
 			}
-			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}			
 			
 			public function limpiar():void{
 				saldoCom = 0;

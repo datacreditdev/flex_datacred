@@ -255,6 +255,7 @@
 			txtArchivo.text = "";	
 			lblResultado.text = "";
 			btnCargar.enabled = false;
+			txtCodigo.setFocus();
 		}
 
 	    private function setCargaTablaAmort(event:ResultEvent):void{
